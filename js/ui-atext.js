@@ -22,6 +22,28 @@ jQuery(document).ready(function($){
 		singleLetters($('.cd-headline.letters').find('b'));
 		//initialise headline animation
 		animateHeadline($('.cd-headline'));
+		//a web font that loads later can be wider than the font measured above
+		if (document.fonts && document.fonts.ready) {
+			document.fonts.ready.then(function(){
+				$('.cd-headline').each(function(){ setWidth($(this)); });
+			});
+		}
+	}
+
+	function setWidth(headline) {
+		var wrapper = headline.find('.cd-words-wrapper');
+
+		if (headline.hasClass('clip')) {
+			//while it is animated, the width is already on its way to the next word's
+			if (!wrapper.is(':animated')) wrapper.css('width', wrapper.find('b.is-visible').width() + 10);
+		} else if (!headline.hasClass('type') && !headline.hasClass('loading-bar')) {
+			//assign to .cd-words-wrapper the width of its longest word
+			var width = 0;
+			wrapper.find('b').each(function(){
+				width = Math.max(width, $(this).width());
+			});
+			wrapper.css('width', width);
+		}
 	}
 
 	function singleLetters($words) {
@@ -46,20 +68,9 @@ jQuery(document).ready(function($){
 			if(headline.hasClass('loading-bar')) {
 				duration = barAnimationDelay;
 				setTimeout(function(){ headline.find('.cd-words-wrapper').addClass('is-loading') }, barWaiting);
-			} else if (headline.hasClass('clip')){
-				var spanWrapper = headline.find('.cd-words-wrapper'),
-					newWidth = spanWrapper.width() + 10
-				spanWrapper.css('width', newWidth);
-			} else if (!headline.hasClass('type') ) {
-				//assign to .cd-words-wrapper the width of its longest word
-				var words = headline.find('.cd-words-wrapper b'),
-					width = 0;
-				words.each(function(){
-					var wordWidth = $(this).width();
-				    if (wordWidth > width) width = wordWidth;
-				});
-				headline.find('.cd-words-wrapper').css('width', width);
-			};
+			} else {
+				setWidth(headline);
+			}
 
 			//trigger animation
 			setTimeout(function(){ hideWord( headline.find('.is-visible').eq(0) ) }, duration);
