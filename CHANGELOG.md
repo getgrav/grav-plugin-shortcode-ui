@@ -1,3 +1,9 @@
+# v3.1.3
+## 12/30/2026
+
+1. [](#bugfix)
+    * Animated text is measured again once the page's web fonts have loaded, so the last letters of the longest word are no longer cut off [#51](https://github.com/getgrav/grav-plugin-shortcode-ui/issues/51)
+
 # v3.1.2
 ## 09/28/2026
 
